@@ -61,16 +61,17 @@
     <span class="motion-label" id="motion-toggle-label">Stop the motion</span>
   </button>
 
-  <!-- Subtle Bottom-Right Keyboard / Drag Hint (desktop only) -->
-  <div class="nav-hint" aria-hidden="true">
-    <span>Scroll</span>
-    <span class="hint-sep"></span>
-    <span>Arrows / Space</span>
-    <span class="hint-sep"></span>
-    <span>Drag to look</span>
+  <!-- Bottom-Right Voyage Controls (Prev / Next planet + Explore Space) -->
+  <div class="voyage-controls" role="group" aria-label="Space voyage navigation">
+    <button class="voyage-btn" id="prev-btn" type="button" aria-label="Previous planet">&larr;</button>
+    <button class="voyage-btn voyage-btn-text" id="explore-btn" type="button" aria-pressed="false">Explore</button>
+    <button class="voyage-btn" id="next-btn" type="button" aria-label="Next planet">&rarr;</button>
   </div>
 
-  <!-- 11-Chapter Natural Scroll Storyboard (~10,120px, zero scroll-jacking) -->
+  <!-- Natural Scroll Runway (~10,500px, zero scroll-jacking) -->
+  <div class="scroll-runway" id="scroll-runway" aria-hidden="true"></div>
+
+  <!-- Planet-Docked Fixed Viewport Stage (slides appear cleanly at each planet, clear space in between) -->
   <main class="storyboard" id="storyboard">
 
     <!-- Chapter 1: Hero -->

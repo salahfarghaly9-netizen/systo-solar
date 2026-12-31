@@ -1,5 +1,6 @@
-/* ── SYSTO 3D Solar System Presentation · app.js ──────────────────────────
-   Handles chapter navigation, left rail dots, keyboard stepping, "Stop the motion"
+/* ── SYSTO 3D Solar System Voyage · app.js ────────────────────────────────
+   Planet-docked slide orchestration, natural scroll runway (zero scroll-jacking),
+   left rail dots, Prev/Next/Explore controls, keyboard stepping, "Stop the motion"
    toggle, device/reduced-motion gating, and lazy import of scene.js. */
 
 const CHAPTERS = [
@@ -26,10 +27,19 @@ const motionLabel = document.getElementById('motion-toggle-label');
 const staticPlanet = document.getElementById('static-planet');
 const roadmapBtn = document.getElementById('roadmap-btn');
 const roadmapPanel = document.getElementById('roadmap-panel');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const exploreBtn = document.getElementById('explore-btn');
+const brandLink = document.querySelector('.brand');
 
 let activeIndex = 0;
 let motionStopped = false;
+let exploring = false;
 let sceneApi = null;
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
 
 /* ── Build 11 clickable left-rail dots ─────────────────────────────────── */
 const railButtons = CHAPTERS.map((ch, idx) => {
@@ -37,38 +47,45 @@ const railButtons = CHAPTERS.map((ch, idx) => {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'rail-btn' + (idx === 0 ? ' is-active' : '');
-  btn.setAttribute('aria-label', `Chapter ${idx + 1}: ${ch.name}`);
-  btn.innerHTML = `<span class="rail-dot" aria-hidden="true"></span><span class="rail-label">${String(idx + 1).padStart(2, '0')} &middot; ${ch.name}</span>`;
+  btn.setAttribute('aria-label', `Planet ${idx + 1}: ${ch.name}`);
+  btn.innerHTML = `<span class="rail-dot"></span><span class="rail-label">${pad2(idx + 1)} &middot; ${ch.name}</span>`;
   btn.addEventListener('click', () => jumpToChapter(idx));
   li.appendChild(btn);
   railList.appendChild(li);
   return btn;
 });
 
-function pad2(n) {
-  return String(n).padStart(2, '0');
+function getMaxScroll() {
+  return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 }
 
 function getScrollProgress() {
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  return Math.max(0, Math.min(1, window.scrollY / maxScroll));
+  return Math.max(0, Math.min(1, window.scrollY / getMaxScroll()));
 }
 
-function setActiveChapter(idx) {
+function setActiveChapter(idx, isDocked) {
   const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
-  if (clamped === activeIndex && topbarNum.textContent === `${pad2(clamped + 1)} / 11`) return;
   activeIndex = clamped;
 
   const ch = CHAPTERS[activeIndex];
   topbarNum.textContent = `${pad2(activeIndex + 1)} / 11`;
   topbarName.textContent = ch.name;
 
-  sections.forEach((sec, i) => sec.classList.toggle('is-active', i === activeIndex));
+  sections.forEach((sec, i) => {
+    const dockedHere = i === activeIndex && isDocked;
+    sec.classList.toggle('is-active', i === activeIndex);
+    sec.classList.toggle('is-docked', dockedHere);
+    sec.setAttribute('aria-hidden', dockedHere ? 'false' : 'true');
+  });
+
   railButtons.forEach((btn, i) => {
     btn.classList.toggle('is-active', i === activeIndex);
     if (i === activeIndex) btn.setAttribute('aria-current', 'step');
     else btn.removeAttribute('aria-current');
   });
+
+  if (prevBtn) prevBtn.disabled = activeIndex <= 0;
+  if (nextBtn) nextBtn.disabled = activeIndex >= CHAPTERS.length - 1;
 
   if (staticPlanet) {
     staticPlanet.style.setProperty('--p-hi', ch.hi);
@@ -78,15 +95,12 @@ function setActiveChapter(idx) {
 
 function jumpToChapter(idx) {
   const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
-  const target = sections[clamped];
-  if (!target) return;
+  const targetY = (clamped / (CHAPTERS.length - 1)) * getMaxScroll();
   const behavior = motionStopped || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-  target.scrollIntoView({ behavior, block: 'start' });
+  window.scrollTo({ top: targetY, behavior });
 }
 
-const splitChapters = Array.from(document.querySelectorAll('.chapter-split'));
-
-/* ── Scroll listener (native scroll, zero scroll-jacking) ──────────────── */
+/* ── Scroll listener (native scroll runway, planet-docked slides) ──────── */
 let scrollRaf = 0;
 function syncScroll() {
   scrollRaf = 0;
@@ -95,20 +109,17 @@ function syncScroll() {
 
   const chapterFloat = progress * (CHAPTERS.length - 1);
   const nearest = Math.round(chapterFloat);
-  setActiveChapter(nearest);
+  const distFromPlanet = Math.abs(chapterFloat - nearest);
 
-  /* Update 3D perspective parallax variable (-1..+1) on floating device stages */
-  if (!motionStopped) {
-    const vh = window.innerHeight || 900;
-    const halfVh = vh * 0.5;
-    for (let i = 0; i < splitChapters.length; i++) {
-      const sec = splitChapters[i];
-      const rect = sec.getBoundingClientRect();
-      if (rect.bottom < -120 || rect.top > vh + 120) continue;
-      const centerOffset = (rect.top + rect.height * 0.5 - halfVh) / vh;
-      const clamped = Math.max(-1, Math.min(1, centerOffset));
-      sec.style.setProperty('--ch-p', clamped.toFixed(3));
-    }
+  /* Dock slide cleanly when arrived at a planet; clear screen into open space while cruising between planets */
+  const docked = motionStopped ? true : distFromPlanet <= 0.30;
+  setActiveChapter(nearest, docked);
+
+  /* Subtle 3D tilt parallax on floating device frames based on arrival offset */
+  const activeSec = sections[nearest];
+  if (activeSec && activeSec.classList.contains('chapter-split')) {
+    const localP = Math.max(-1, Math.min(1, (chapterFloat - nearest) / 0.30));
+    activeSec.style.setProperty('--ch-p', (motionStopped ? 0 : localP).toFixed(3));
   }
 
   if (sceneApi) sceneApi.setScroll(progress, nearest);
@@ -122,15 +133,33 @@ window.addEventListener('resize', () => {
   if (!scrollRaf) scrollRaf = requestAnimationFrame(syncScroll);
 }, { passive: true });
 
-/* ── Keyboard stepping: ArrowUp / ArrowDown / Space ────────────────────── */
+/* ── Voyage Controls: Prev / Next / Explore / Brand Home ───────────────── */
+if (prevBtn) prevBtn.addEventListener('click', () => jumpToChapter(activeIndex - 1));
+if (nextBtn) nextBtn.addEventListener('click', () => jumpToChapter(activeIndex + 1));
+if (brandLink) {
+  brandLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    jumpToChapter(0);
+  });
+}
+if (exploreBtn) {
+  exploreBtn.addEventListener('click', () => {
+    exploring = !exploring;
+    document.body.classList.toggle('is-exploring', exploring);
+    exploreBtn.setAttribute('aria-pressed', exploring ? 'true' : 'false');
+    exploreBtn.textContent = exploring ? 'Show card' : 'Explore';
+  });
+}
+
+/* ── Keyboard stepping: ArrowUp / ArrowDown / Space / Escape ───────────── */
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-  if (e.key === 'ArrowDown' || (e.key === ' ' && !e.shiftKey)) {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || (e.key === ' ' && !e.shiftKey)) {
     e.preventDefault();
     jumpToChapter(activeIndex + 1);
-  } else if (e.key === 'ArrowUp' || (e.key === ' ' && e.shiftKey)) {
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || (e.key === ' ' && e.shiftKey)) {
     e.preventDefault();
     jumpToChapter(activeIndex - 1);
   } else if (e.key === 'Home') {
@@ -139,6 +168,8 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'End') {
     e.preventDefault();
     jumpToChapter(CHAPTERS.length - 1);
+  } else if (e.key === 'Escape' && exploring && exploreBtn) {
+    exploreBtn.click();
   }
 });
 
@@ -147,8 +178,9 @@ function applyMotionState(stopped) {
   motionStopped = !!stopped;
   document.body.classList.toggle('motion-stopped', motionStopped);
   motionToggle.setAttribute('aria-pressed', motionStopped ? 'true' : 'false');
-  motionLabel.textContent = motionStopped ? 'Resume motion' : 'Stop the motion';
+  if (motionLabel) motionLabel.textContent = motionStopped ? 'Resume motion' : 'Stop the motion';
   if (sceneApi) sceneApi.setFrozen(motionStopped, activeIndex);
+  syncScroll();
 }
 
 motionToggle.addEventListener('click', () => {
@@ -162,10 +194,6 @@ if (roadmapBtn && roadmapPanel) {
     roadmapPanel.hidden = !open;
     roadmapBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     roadmapBtn.textContent = open ? 'Hide SYSTO 2.0 Roadmap' : 'Launch SYSTO 2.0 Roadmap';
-    if (open) {
-      const behavior = motionStopped || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior });
-    }
   });
 }
 
@@ -180,7 +208,7 @@ function shouldSkip3D() {
 }
 
 async function boot3D() {
-  setActiveChapter(0);
+  setActiveChapter(0, true);
   syncScroll();
 
   if (shouldSkip3D()) {
@@ -199,7 +227,7 @@ async function boot3D() {
     if (!sceneApi) {
       document.body.classList.add('is-fallback');
     } else if (motionStopped) {
-      sceneApi.setFrozen(true);
+      sceneApi.setFrozen(true, activeIndex);
     }
   } catch (err) {
     console.warn('[SYSTO 3D] Falling back to static view:', err && err.message ? err.message : err);

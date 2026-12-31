@@ -548,6 +548,8 @@ export async function initSolarScene(canvas, opts = {}) {
   let isDragging = false;
   let dragStartX = 0;
   let dragStartY = 0;
+  let baseYaw = 0;
+  let basePitch = 0;
   let targetYaw = 0;
   let targetPitch = 0;
   let currentYaw = 0;
@@ -562,24 +564,28 @@ export async function initSolarScene(canvas, opts = {}) {
     isDragging = true;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
+    baseYaw = targetYaw;
+    basePitch = targetPitch;
     canvas.classList.add('is-dragging');
   });
   window.addEventListener('pointermove', (e) => {
     if (frozen) return;
-    hoverX = (e.clientX / window.innerWidth - 0.5) * 0.10;
-    hoverY = (e.clientY / window.innerHeight - 0.5) * 0.06;
+    hoverX = (e.clientX / window.innerWidth - 0.5) * 0.06;
+    hoverY = (e.clientY / window.innerHeight - 0.5) * 0.04;
     if (!isDragging) return;
     const dx = (e.clientX - dragStartX) / window.innerWidth;
     const dy = (e.clientY - dragStartY) / window.innerHeight;
-    targetYaw = Math.max(-0.30, Math.min(0.30, dx * 0.65));
-    targetPitch = Math.max(-0.18, Math.min(0.18, dy * 0.42));
+    targetYaw = Math.max(-1.25, Math.min(1.25, baseYaw + dx * 2.1));
+    targetPitch = Math.max(-0.48, Math.min(0.48, basePitch + dy * 1.1));
   });
   window.addEventListener('pointerup', () => {
     if (!isDragging) return;
     isDragging = false;
+    canvas.classList.remove('is-dragging');
+  });
+  canvas.addEventListener('dblclick', () => {
     targetYaw = 0;
     targetPitch = 0;
-    canvas.classList.remove('is-dragging');
   });
 
   const tmpPos = new THREE.Vector3();
@@ -604,31 +610,42 @@ export async function initSolarScene(canvas, opts = {}) {
       tmpLook.y -= 2.4;
     }
 
-    /* Living idle camera sway + pointer/drag look */
-    const swayX = frozen ? 0 : Math.sin(time * 0.45) * 0.75;
-    const swayY = frozen ? 0 : Math.cos(time * 0.34) * 0.55;
-    tmpRight.crossVectors(tmpTan, worldUp).normalize();
+    /* Calm idle breathing sway (gentle so it never distracts while reading) */
+    const swayX = frozen ? 0 : Math.sin(time * 0.36) * 0.38;
+    const swayY = frozen ? 0 : Math.cos(time * 0.28) * 0.26;
 
-    camera.position.copy(tmpPos)
-      .addScaledVector(tmpRight, swayX + (currentYaw + hoverX) * 6.0)
-      .addScaledVector(worldUp, swayY - (currentPitch + hoverY) * 4.0);
+    /* Free-look spherical orbit around tmpLook so dragging genuinely orbits the planet */
+    const offset = tmpPos.clone().sub(tmpLook);
+    const orbitYaw = currentYaw + hoverX;
+    const orbitPitch = currentPitch + hoverY;
+    if (Math.abs(orbitYaw) > 0.0001) {
+      offset.applyAxisAngle(worldUp, -orbitYaw);
+    }
+    tmpRight.crossVectors(tmpTan, worldUp).normalize();
+    if (Math.abs(orbitPitch) > 0.0001) {
+      offset.applyAxisAngle(tmpRight, orbitPitch);
+    }
+
+    camera.position.copy(tmpLook).add(offset)
+      .addScaledVector(tmpRight, swayX)
+      .addScaledVector(worldUp, swayY);
 
     camera.lookAt(tmpLook);
 
-    /* Cinematic banking/roll into curves + velocity banking */
-    const bankTarget = frozen ? 0 : Math.max(-0.11, Math.min(0.11, -velocity * 18.0 + Math.sin(t * TWO_PI * 2.0) * 0.032));
+    /* Subtle banking into turns only while actively flying between planets */
+    const speedFactor = frozen ? 0 : Math.min(1, Math.abs(velocity) * 36);
+    const bankTarget = frozen ? 0 : Math.max(-0.09, Math.min(0.09, -velocity * 16.0));
     camera.rotateZ(bankTarget);
 
-    /* Dramatic FOV kick (50 -> 66 -> 50) on scroll velocity */
-    const speedFactor = frozen ? 0 : Math.min(1, Math.abs(velocity) * 34);
-    const desiredFov = baseFov + speedFactor * 16.0;
+    /* Dramatic FOV kick (50 -> 64 -> 50) only during flight, calm 50° while reading */
+    const desiredFov = baseFov + speedFactor * 14.0;
     if (Math.abs(camera.fov - desiredFov) > 0.02) {
-      camera.fov += (desiredFov - camera.fov) * 0.14;
+      camera.fov += (desiredFov - camera.fov) * 0.12;
       camera.updateProjectionMatrix();
     }
 
-    /* Crisp radial warp star streaks rushing past the camera lens */
-    streakMat.opacity = frozen ? 0 : Math.min(0.78, speedFactor * 0.85);
+    /* Crisp radial warp star streaks during flight, completely calm (0) while reading */
+    streakMat.opacity = frozen || speedFactor < 0.06 ? 0 : Math.min(0.72, (speedFactor - 0.06) * 0.85);
     if (streakMat.opacity > 0.015) {
       const arr = streakGeo.attributes.position.array;
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
@@ -725,7 +742,12 @@ export async function initSolarScene(canvas, opts = {}) {
 
   return {
     setScroll(progress, nearestIndex) {
-      targetProgress = Math.max(0, Math.min(1, progress));
+      const nextP = Math.max(0, Math.min(1, progress));
+      if (Math.abs(nextP - targetProgress) > 0.002 && !isDragging) {
+        targetYaw *= 0.82;
+        targetPitch *= 0.82;
+      }
+      targetProgress = nextP;
       if (frozen) {
         currentProgress = typeof nearestIndex === 'number'
           ? nearestIndex / (PLANET_SPECS.length - 1)
