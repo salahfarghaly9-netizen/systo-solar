@@ -382,10 +382,10 @@ body.is-fallback #solar-canvas { display: none; }
   color: #FFFFFF;
 }
 
-/* ── Natural Scroll Runway (18,000px for unhurried, silky travel between planets) ── */
+/* ── Natural Scroll Runway (24,000px for calm, generous interstellar travel) ── */
 .scroll-runway {
   width: 100%;
-  height: 18000px;
+  height: 24000px;
   pointer-events: none;
 }
 

@@ -10,20 +10,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 const TWO_PI = Math.PI * 2;
 
-/* 11 distinct procedural planets spaced generously (55-80 units apart) along a grand deep-space spiral
-   so each planet clearly owns its own region of space and travel between them feels unmistakable */
+/* 11 distinct procedural planets spaced across vast deep space (120-180 units apart)
+   so ONLY the active planet owns the viewport and interstellar travel feels genuinely expansive */
 const PLANET_SPECS = [
-  { name: 'Hero',         angle: 0.00, r: 4.2, orbitR:  42.0, y:   0.0, cA: 0x053d2e, cB: 0x34d399, rim: 0x6ee7b7, ring: true,  ringTilt: [1.18,  0.25], moon: true,  seed: 1.1 },
-  { name: 'Hook',         angle: 0.92, r: 3.6, orbitR:  64.0, y:  14.0, cA: 0x5c2409, cB: 0xf59e0b, rim: 0xfde68a, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 2.3 },
-  { name: 'WhatItIs',     angle: 1.84, r: 4.0, orbitR:  84.0, y: -12.0, cA: 0x0c4a6e, cB: 0x2dd4bf, rim: 0x99f6e4, ring: true,  ringTilt: [1.28, -0.32], moon: true,  seed: 3.7 },
-  { name: 'Schedule',     angle: 2.76, r: 4.1, orbitR: 106.0, y:  16.0, cA: 0x065f46, cB: 0x6ee7b7, rim: 0xa7f3d0, ring: true,  ringTilt: [1.12,  0.20], moon: false, seed: 4.9 },
-  { name: 'SwapMarket',   angle: 3.68, r: 3.8, orbitR: 126.0, y: -16.0, cA: 0x1e3a8a, cB: 0x38bdf8, rim: 0xbae6fd, ring: false, ringTilt: [1.00,  0.00], moon: true,  seed: 6.1 },
-  { name: 'LiveBoard',    angle: 4.60, r: 4.6, orbitR: 148.0, y:  10.0, cA: 0x064e3b, cB: 0x10b981, rim: 0x6ee7b7, ring: true,  ringTilt: [1.22, -0.22], moon: true,  seed: 7.4 },
-  { name: 'Incidents',    angle: 5.52, r: 3.7, orbitR: 168.0, y: -14.0, cA: 0x78350f, cB: 0xfbbf24, rim: 0xfef3c7, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 8.8 },
-  { name: 'Handover',     angle: 6.44, r: 4.3, orbitR: 188.0, y:  18.0, cA: 0x4c1d95, cB: 0xa855f7, rim: 0xe9d5ff, ring: true,  ringTilt: [1.16,  0.34], moon: true,  seed: 10.2 },
-  { name: 'Wellness',     angle: 7.36, r: 3.9, orbitR: 158.0, y: -12.0, cA: 0x115e59, cB: 0x5eead4, rim: 0xccfbf1, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 11.5 },
-  { name: 'Comparison',   angle: 8.28, r: 4.4, orbitR: 118.0, y:  12.0, cA: 0x1e293b, cB: 0x94a3b8, rim: 0xe2e8f0, ring: true,  ringTilt: [1.26, -0.28], moon: true,  seed: 12.9 },
-  { name: 'Close',        angle: 9.20, r: 4.2, orbitR:  58.0, y:  -4.0, cA: 0x713f12, cB: 0x34d399, rim: 0xfef08a, ring: true,  ringTilt: [1.18,  0.16], moon: false, seed: 14.3 }
+  { name: 'Hero',         angle: 0.00, r: 4.4, orbitR:  75.0, y:   0.0, cA: 0x053d2e, cB: 0x34d399, rim: 0x6ee7b7, ring: true,  ringTilt: [1.18,  0.25], moon: true,  seed: 1.1 },
+  { name: 'Hook',         angle: 1.05, r: 3.8, orbitR: 135.0, y:  34.0, cA: 0x5c2409, cB: 0xf59e0b, rim: 0xfde68a, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 2.3 },
+  { name: 'WhatItIs',     angle: 2.10, r: 4.2, orbitR: 195.0, y: -28.0, cA: 0x0c4a6e, cB: 0x2dd4bf, rim: 0x99f6e4, ring: true,  ringTilt: [1.28, -0.32], moon: true,  seed: 3.7 },
+  { name: 'Schedule',     angle: 3.15, r: 4.3, orbitR: 255.0, y:  40.0, cA: 0x065f46, cB: 0x6ee7b7, rim: 0xa7f3d0, ring: true,  ringTilt: [1.12,  0.20], moon: false, seed: 4.9 },
+  { name: 'SwapMarket',   angle: 4.20, r: 4.0, orbitR: 315.0, y: -38.0, cA: 0x1e3a8a, cB: 0x38bdf8, rim: 0xbae6fd, ring: false, ringTilt: [1.00,  0.00], moon: true,  seed: 6.1 },
+  { name: 'LiveBoard',    angle: 5.25, r: 4.8, orbitR: 375.0, y:  26.0, cA: 0x064e3b, cB: 0x10b981, rim: 0x6ee7b7, ring: true,  ringTilt: [1.22, -0.22], moon: true,  seed: 7.4 },
+  { name: 'Incidents',    angle: 6.30, r: 3.9, orbitR: 435.0, y: -34.0, cA: 0x78350f, cB: 0xfbbf24, rim: 0xfef3c7, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 8.8 },
+  { name: 'Handover',     angle: 7.35, r: 4.5, orbitR: 495.0, y:  42.0, cA: 0x4c1d95, cB: 0xa855f7, rim: 0xe9d5ff, ring: true,  ringTilt: [1.16,  0.34], moon: true,  seed: 10.2 },
+  { name: 'Wellness',     angle: 8.40, r: 4.1, orbitR: 410.0, y: -30.0, cA: 0x115e59, cB: 0x5eead4, rim: 0xccfbf1, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 11.5 },
+  { name: 'Comparison',   angle: 9.45, r: 4.6, orbitR: 290.0, y:  28.0, cA: 0x1e293b, cB: 0x94a3b8, rim: 0xe2e8f0, ring: true,  ringTilt: [1.26, -0.28], moon: true,  seed: 12.9 },
+  { name: 'Close',        angle: 10.5, r: 4.4, orbitR: 115.0, y:  -8.0, cA: 0x713f12, cB: 0x34d399, rim: 0xfef08a, ring: true,  ringTilt: [1.18,  0.16], moon: false, seed: 14.3 }
 ];
 
 /* Shared simplex-like 3D value noise for procedural GLSL shaders */
@@ -279,10 +279,10 @@ export async function initSolarScene(canvas, opts = {}) {
   renderer.setClearColor(0x041A14, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x041A14, 0.0022);
+  scene.fog = new THREE.FogExp2(0x041A14, 0.0012);
 
   const baseFov = 48;
-  const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 950);
+  const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 1600);
 
   /* ── 1. Central Glowing SYSTO Emerald-Gold Sun ──────────────────────── */
   const sunUniforms = { uTime: { value: 0 } };
@@ -466,11 +466,11 @@ export async function initSolarScene(canvas, opts = {}) {
   /* ── 5. 3-Layer Twinkling Starfield + Foreground 3D Dust Parallax ───── */
   const starLayers = [];
   const layerConfigs = [
-    { count: 1100, rMin: 230, rMax: 480, size: 1.7, color: 0xe2fdf2, drift: 0.003 },
-    { count: 700,  rMin: 120, rMax: 290, size: 2.3, color: 0xa7f3d0, drift: 0.006 },
-    { count: 420,  rMin: 45,  rMax: 220, size: 2.8, color: 0xfef3c7, drift: 0.009 },
-    /* Foreground 3D parallax dust right along the grand spiral corridor */
-    { count: 380,  rMin: 28,  rMax: 210, size: 2.2, color: 0x6ee7b7, drift: 0.014 }
+    { count: 1100, rMin: 520, rMax: 950, size: 1.8, color: 0xe2fdf2, drift: 0.002 },
+    { count: 700,  rMin: 260, rMax: 580, size: 2.3, color: 0xa7f3d0, drift: 0.004 },
+    { count: 440,  rMin: 80,  rMax: 520, size: 2.8, color: 0xfef3c7, drift: 0.006 },
+    /* Foreground 3D parallax dust right along the interstellar corridor */
+    { count: 420,  rMin: 50,  rMax: 510, size: 2.2, color: 0x6ee7b7, drift: 0.009 }
   ];
 
   layerConfigs.forEach((cfg) => {
