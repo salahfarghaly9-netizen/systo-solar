@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSTO — Workforce Operations &amp; Shift Management Platform</title>
+  <meta name="description" content="SYSTO: One real-time pulse for 24/7 operations. Developed and Designed by Salah Farghaly.">
+  <meta name="theme-color" content="#041A14">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Fixed 3D WebGL Canvas (z-index: 0) -->
+  <canvas id="solar-canvas" aria-hidden="true"></canvas>
+
+  <!-- Static CSS Planet / Starfield Fallback (shown when reduced-motion / low-power / no WebGL) -->
+  <div id="static-space" class="static-space" aria-hidden="true">
+    <div class="static-stars static-stars-far"></div>
+    <div class="static-stars static-stars-near"></div>
+    <div class="static-sun"></div>
+    <div class="static-planet" id="static-planet">
+      <div class="static-ring"></div>
+    </div>
+  </div>
+
+  <!-- Top Progress Bar (mobile <= 760px) -->
+  <div class="mobile-progress" aria-hidden="true">
+    <div class="mobile-progress-fill" id="mobile-progress-fill"></div>
+  </div>
+
+  <!-- Fixed Top Bar -->
+  <header class="topbar" role="banner">
+    <a href="#ch-1" class="brand" aria-label="SYSTO — Back to Hero">
+      <!-- Official Minimalist S-Pulse Node Logo -->
+      <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="15" cy="14" r="3.4" fill="currentColor" />
+        <circle cx="49" cy="50" r="3.4" fill="currentColor" />
+        <path d="M51 16H27C20.5 16 16 20 16 25.5C16 29.8 18.8 32.5 23.2 32.5H25.8L29.6 22.8L34.4 41.2L38.2 32.5H41C45.8 32.5 49 35.4 49 40C49 45.2 44.5 49 38 49H13" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M11.8 21.5C10.5 26 11.4 31.4 15.2 34.4C17.4 36.2 20.2 36.8 23.4 36.8" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" opacity="0.72" />
+        <path d="M52.2 42.5C53.5 38 52.6 32.6 48.8 29.6C46.6 27.8 43.8 27.2 40.6 27.2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" opacity="0.72" />
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">SYSTO</span>
+        <span class="brand-by">by Salah Farghaly</span>
+      </span>
+    </a>
+
+    <div class="chapter-indicator" aria-live="polite">
+      <span class="chapter-num" id="topbar-num">01 / 11</span>
+      <span class="chapter-sep" aria-hidden="true"></span>
+      <span class="chapter-name" id="topbar-name">Hero</span>
+    </div>
+  </header>
+
+  <!-- Left Navigation Rail (11 clickable chapter dots) -->
+  <nav class="rail" aria-label="Presentation chapters">
+    <ol class="rail-list" id="rail-list"></ol>
+  </nav>
+
+  <!-- Always-Visible Bottom-Left Motion Toggle -->
+  <button type="button" id="motion-toggle" class="motion-toggle" aria-pressed="false">
+    <span class="motion-dot" aria-hidden="true"></span>
+    <span id="motion-toggle-label">Stop the motion</span>
+  </button>
+
+  <!-- Subtle Keyboard / Drag Hint (bottom-right, desktop only) -->
+  <div class="nav-hint" aria-hidden="true">
+    <span>Scroll</span>
+    <span class="hint-sep"></span>
+    <span>Arrows / Space</span>
+    <span class="hint-sep"></span>
+    <span>Drag to look</span>
+  </div>
+
+  <!-- Natural Scroll Storyboard (~10,500px total height, zero scroll-jacking) -->
+  <main id="storyboard" class="storyboard">
+
+    <!-- CHAPTER 1: HERO -->
+    <section class="chapter is-active" id="ch-1" data-chapter="0" data-name="Hero" data-accent="#10B981">
+      <article class="glass-card hero-card">
+        <div class="kicker">WORKFORCE OPERATIONS PLATFORM</div>
+        <h1 class="display-title">One real-time pulse for 24/7 operations.</h1>
+        <p class="hero-sub">Built for clarity. <em>Zero blind spots.</em></p>
+        <div class="meta-line">
+          <span class="meta-pill">SYSTO</span>
+          <span class="meta-copy">Developed &amp; Designed by Salah Farghaly.</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- CHAPTER 2: THE HOOK -->
+    <section class="chapter" id="ch-2" data-chapter="1" data-name="Why This, Why Now" data-accent="#F59E0B">
+      <article class="glass-card">
+        <div class="kicker kicker-amber">THE HOOK &middot; WHY THIS, WHY NOW</div>
+        <h2 class="chapter-title">The five-second visibility test.</h2>
+        <p class="lead-copy">
+          Right now&mdash;no Excel, no WhatsApp&mdash;who is <strong>on duty</strong>, who is <strong>on break</strong>, who is <strong>WFH</strong>, and who owns <strong>tonight&rsquo;s Night handover</strong>?
+        </p>
+        <div class="callout-bar">
+          <span>Over five seconds?</span>
+          <strong>That&rsquo;s a visibility gap.</strong>
+        </div>
+      </article>
+    </section>
+
+    <!-- CHAPTER 3: WHAT IT IS -->
+    <section class="chapter" id="ch-3" data-chapter="2" data-name="What It Is" data-accent="#14B8A6">
+      <article class="glass-card">
+        <div class="kicker">THE PLATFORM</div>
+        <h2 class="chapter-title">Not another spreadsheet.</h2>
+        <p class="lead-copy">
+          One live command center replacing WhatsApp swaps, blind handovers, noisy incident logs, and wasted leader hours.
+        </p>
+        <div class="pillar-strip">
+          <div class="pillar">
+            <span class="pillar-label">Replaces</span>
+            <strong>Fragmented Chats &amp; Sheets</strong>
+          </div>
+          <div class="pillar">
+            <span class="pillar-label">Delivers</span>
+            <strong>Single Source of Floor Truth</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- CHAPTER 4: 01 MY WEEK & TEAM SCHEDULE -->
+    <section class="chapter" id="ch-4" data-chapter="3" data-name="01 — My Week &amp; Team Schedule" data-accent="#34D399">
+      <article class="glass-card">
+        <div class="kicker">01 &mdash; MY WEEK &amp; TEAM SCHEDULE</div>
+        <h2 class="chapter-title">Every shift, clearly mapped.</h2>
+        <ul class="feature-list">
+          <li>Personal shifts &amp; hours in one clean weekly timeline.</li>
+          <li>Color-coded grid: <span class="shift-chip chip-am">AM Emerald</span> <span class="shift-chip chip-pm">PM Amber</span> <span class="shift-chip chip-night">Night Purple</span></li>
+          <li>Instant Office vs. WFH view across the entire floor.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CHAPTER 5: 02 SHIFT SWAP MARKET -->
+    <section class="chapter" id="ch-5" data-chapter="4" data-name="02 — Shift Swap Market" data-accent="#3B82F6">
+      <article class="glass-card">
+        <div class="kicker">02 &mdash; SHIFT SWAP MARKET</div>
+        <h2 class="chapter-title">Zero-conflict swaps in seconds.</h2>
+        <ul class="feature-list">
+          <li>Rule-checked requests with automatic rest-gap validation.</li>
+          <li>Dual confirmation workflow before any shift changes hands.</li>
+          <li>Instant schedule sync, zero chat threads.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CHAPTER 6: 03 LIVE BOARD OBSERVATORY -->
+    <section class="chapter" id="ch-6" data-chapter="5" data-name="03 — Live Board Observatory" data-accent="#10B981">
+      <article class="glass-card">
+        <div class="kicker">03 &mdash; LIVE BOARD OBSERVATORY</div>
+        <h2 class="chapter-title">Live floor awareness, zero guessing.</h2>
+        <ul class="feature-list">
+          <li>Real-time status pills: On Duty / On Break / Overdue / Office-WFH.</li>
+          <li>Next Night Shift Leader handover beacon always in sight.</li>
+          <li>Mobile-ready check-ins engineered for fast floor supervision.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CHAPTER 7: 04 ROLE-GATED INCIDENTS & IMPACT -->
+    <section class="chapter" id="ch-7" data-chapter="6" data-name="04 — Role-Gated Incidents &amp; Impact" data-accent="#F59E0B">
+      <article class="glass-card">
+        <div class="kicker kicker-amber">04 &mdash; ROLE-GATED INCIDENTS &amp; IMPACT</div>
+        <h2 class="chapter-title">Clean data that protects SLA.</h2>
+        <ul class="feature-list">
+          <li>Leaders and managers only &mdash; structured, accountable logging.</li>
+          <li>Zero duplicate noise across 52+ agents.</li>
+          <li>Tracks man-hours &amp; estimated approval impact automatically.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CHAPTER 8: 05 TASK HANDOVER & LEAVE CALENDAR -->
+    <section class="chapter" id="ch-8" data-chapter="7" data-name="05 — Task Handover &amp; Leave Calendar" data-accent="#A855F7">
+      <article class="glass-card">
+        <div class="kicker kicker-purple">05 &mdash; TASK HANDOVER &amp; LEAVE CALENDAR</div>
+        <h2 class="chapter-title">Continuous shift-to-shift ownership.</h2>
+        <ul class="feature-list">
+          <li>Structured handover queues with clear owner accountability.</li>
+          <li>Annual, Sick &amp; Emergency tracking in one unified ledger.</li>
+          <li>Conflict-free hold limits protecting daily floor capacity.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CHAPTER 9: 06 BREAK TIMER & DESK WELLNESS -->
+    <section class="chapter" id="ch-9" data-chapter="8" data-name="06 — Break Timer &amp; Desk Wellness" data-accent="#2DD4BF">
+      <article class="glass-card">
+        <div class="kicker">06 &mdash; BREAK TIMER &amp; DESK WELLNESS</div>
+        <h2 class="chapter-title">Focused teams, lower burnout.</h2>
+        <ul class="feature-list">
+          <li>Countdown timer above the fold, synced with the Live Board.</li>
+          <li>Guided stretches: neck, shoulders, back, wrists, legs.</li>
+          <li>Built-in 20-20-20 eye care for long operational shifts.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CHAPTER 10: PROOF & COMPARISON -->
+    <section class="chapter" id="ch-10" data-chapter="9" data-name="Proof &amp; Comparison" data-accent="#94A3B8">
+      <article class="glass-card glass-card-wide">
+        <div class="kicker">PROOF &amp; COMPARISON</div>
+        <h2 class="chapter-title">Manual friction vs. live command.</h2>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Today (Manual)</th>
+                <th scope="col" class="col-systo">With SYSTO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>WhatsApp / Excel swaps</td>
+                <td class="col-systo">Dual-approved swaps with instant sync</td>
+              </tr>
+              <tr>
+                <td>Blind handovers</td>
+                <td class="col-systo">Live 360&deg; floor view &amp; handover beacons</td>
+              </tr>
+              <tr>
+                <td>Noisy incident logs</td>
+                <td class="col-systo">Role-gated metrics &amp; impact tracking</td>
+              </tr>
+              <tr>
+                <td>Manual tracking &amp; brittle files</td>
+                <td class="col-systo">Encrypted Backup V2, PWA offline access, executive dashboards &amp; exports</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- CHAPTER 11: CLOSE (THE ASK) -->
+    <section class="chapter" id="ch-11" data-chapter="10" data-name="The Ask" data-accent="#EAB308">
+      <article class="glass-card close-card">
+        <div class="kicker kicker-gold">THE ASK &middot; RETURN TO ORBIT ZERO</div>
+        <h2 class="display-title close-title">One <strong>30-day pilot</strong>.</h2>
+        <p class="lead-copy">
+          Measure hours saved, coverage protected, and clean operational data.
+        </p>
+        <div class="close-actions">
+          <button type="button" id="roadmap-btn" class="cta-btn" aria-expanded="false" aria-controls="roadmap-panel">
+            Launch SYSTO 2.0 Roadmap
+          </button>
+        </div>
+        <div id="roadmap-panel" class="roadmap-panel" hidden>
+          <div class="roadmap-step">
+            <span class="rm-tag">Days 1&ndash;10</span>
+            <strong>Live Floor Baseline</strong>
+            <p>Import weekly schedule, activate Live Board badges, and track real-time Office/WFH coverage.</p>
+          </div>
+          <div class="roadmap-step">
+            <span class="rm-tag">Days 11&ndash;20</span>
+            <strong>Zero-Noise Workflows</strong>
+            <p>Move all shift swaps, leader handovers, and role-gated incidents into SYSTO.</p>
+          </div>
+          <div class="roadmap-step">
+            <span class="rm-tag">Days 21&ndash;30</span>
+            <strong>Executive Readout</strong>
+            <p>Review exported man-hours saved, SLA protection, and unlock SYSTO 2.0 analytics.</p>
+          </div>
+        </div>
+        <div class="close-credit">SYSTO &mdash; Developed &amp; Designed by Salah Farghaly</div>
+      </article>
+    </section>
+
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
