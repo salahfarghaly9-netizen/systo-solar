@@ -84,6 +84,8 @@ function jumpToChapter(idx) {
   target.scrollIntoView({ behavior, block: 'start' });
 }
 
+const splitChapters = Array.from(document.querySelectorAll('.chapter-split'));
+
 /* ── Scroll listener (native scroll, zero scroll-jacking) ──────────────── */
 let scrollRaf = 0;
 function syncScroll() {
@@ -94,6 +96,20 @@ function syncScroll() {
   const chapterFloat = progress * (CHAPTERS.length - 1);
   const nearest = Math.round(chapterFloat);
   setActiveChapter(nearest);
+
+  /* Update 3D perspective parallax variable (-1..+1) on floating device stages */
+  if (!motionStopped) {
+    const vh = window.innerHeight || 900;
+    const halfVh = vh * 0.5;
+    for (let i = 0; i < splitChapters.length; i++) {
+      const sec = splitChapters[i];
+      const rect = sec.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > vh + 120) continue;
+      const centerOffset = (rect.top + rect.height * 0.5 - halfVh) / vh;
+      const clamped = Math.max(-1, Math.min(1, centerOffset));
+      sec.style.setProperty('--ch-p', clamped.toFixed(3));
+    }
+  }
 
   if (sceneApi) sceneApi.setScroll(progress, nearest);
 }
@@ -129,9 +145,10 @@ window.addEventListener('keydown', (e) => {
 /* ── Bottom-Left "Stop the motion" Toggle ──────────────────────────────── */
 function applyMotionState(stopped) {
   motionStopped = !!stopped;
+  document.body.classList.toggle('motion-stopped', motionStopped);
   motionToggle.setAttribute('aria-pressed', motionStopped ? 'true' : 'false');
   motionLabel.textContent = motionStopped ? 'Resume motion' : 'Stop the motion';
-  if (sceneApi) sceneApi.setFrozen(motionStopped);
+  if (sceneApi) sceneApi.setFrozen(motionStopped, activeIndex);
 }
 
 motionToggle.addEventListener('click', () => {
