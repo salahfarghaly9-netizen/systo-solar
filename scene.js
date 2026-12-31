@@ -10,19 +10,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 const TWO_PI = Math.PI * 2;
 
-/* 11 distinct procedural planets positioned in rich 3D space around the central Sun */
+/* 11 distinct procedural planets spaced generously (55-80 units apart) along a grand deep-space spiral
+   so each planet clearly owns its own region of space and travel between them feels unmistakable */
 const PLANET_SPECS = [
-  { name: 'Hero',         angle: 0.00, r: 3.1, orbitR: 25.0, y:  0.6, cA: 0x053d2e, cB: 0x34d399, rim: 0x6ee7b7, ring: true,  ringTilt: [1.18, 0.25], moon: true,  seed: 1.1 },
-  { name: 'Hook',         angle: 0.58, r: 2.5, orbitR: 31.0, y:  4.2, cA: 0x5c2409, cB: 0xf59e0b, rim: 0xfde68a, ring: false, ringTilt: [1.0, 0.0],   moon: false, seed: 2.3 },
-  { name: 'WhatItIs',     angle: 1.16, r: 2.9, orbitR: 22.0, y: -2.8, cA: 0x0c4a6e, cB: 0x2dd4bf, rim: 0x99f6e4, ring: true,  ringTilt: [1.28, -0.32], moon: true,  seed: 3.7 },
-  { name: 'Schedule',     angle: 1.74, r: 3.0, orbitR: 34.0, y:  3.0, cA: 0x065f46, cB: 0x6ee7b7, rim: 0xa7f3d0, ring: true,  ringTilt: [1.12, 0.20], moon: false, seed: 4.9 },
-  { name: 'SwapMarket',   angle: 2.32, r: 2.7, orbitR: 23.5, y: -3.6, cA: 0x1e3a8a, cB: 0x38bdf8, rim: 0xbae6fd, ring: false, ringTilt: [1.0, 0.0],   moon: true,  seed: 6.1 },
-  { name: 'LiveBoard',    angle: 2.90, r: 3.4, orbitR: 32.5, y:  2.2, cA: 0x064e3b, cB: 0x10b981, rim: 0x6ee7b7, ring: true,  ringTilt: [1.22, -0.22], moon: true,  seed: 7.4 },
-  { name: 'Incidents',    angle: 3.48, r: 2.6, orbitR: 21.5, y: -2.4, cA: 0x78350f, cB: 0xfbbf24, rim: 0xfef3c7, ring: false, ringTilt: [1.0, 0.0],   moon: false, seed: 8.8 },
-  { name: 'Handover',     angle: 4.06, r: 3.1, orbitR: 35.0, y:  4.6, cA: 0x4c1d95, cB: 0xa855f7, rim: 0xe9d5ff, ring: true,  ringTilt: [1.16, 0.34], moon: true,  seed: 10.2 },
-  { name: 'Wellness',     angle: 4.64, r: 2.7, orbitR: 24.5, y: -3.2, cA: 0x115e59, cB: 0x5eead4, rim: 0xccfbf1, ring: false, ringTilt: [1.0, 0.0],   moon: false, seed: 11.5 },
-  { name: 'Comparison',   angle: 5.22, r: 3.3, orbitR: 33.0, y:  1.8, cA: 0x1e293b, cB: 0x94a3b8, rim: 0xe2e8f0, ring: true,  ringTilt: [1.26, -0.28], moon: true,  seed: 12.9 },
-  { name: 'Close',        angle: 5.84, r: 2.9, orbitR: 19.5, y: -1.2, cA: 0x713f12, cB: 0x34d399, rim: 0xfef08a, ring: true,  ringTilt: [1.18, 0.16], moon: false, seed: 14.3 }
+  { name: 'Hero',         angle: 0.00, r: 4.2, orbitR:  42.0, y:   0.0, cA: 0x053d2e, cB: 0x34d399, rim: 0x6ee7b7, ring: true,  ringTilt: [1.18,  0.25], moon: true,  seed: 1.1 },
+  { name: 'Hook',         angle: 0.92, r: 3.6, orbitR:  64.0, y:  14.0, cA: 0x5c2409, cB: 0xf59e0b, rim: 0xfde68a, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 2.3 },
+  { name: 'WhatItIs',     angle: 1.84, r: 4.0, orbitR:  84.0, y: -12.0, cA: 0x0c4a6e, cB: 0x2dd4bf, rim: 0x99f6e4, ring: true,  ringTilt: [1.28, -0.32], moon: true,  seed: 3.7 },
+  { name: 'Schedule',     angle: 2.76, r: 4.1, orbitR: 106.0, y:  16.0, cA: 0x065f46, cB: 0x6ee7b7, rim: 0xa7f3d0, ring: true,  ringTilt: [1.12,  0.20], moon: false, seed: 4.9 },
+  { name: 'SwapMarket',   angle: 3.68, r: 3.8, orbitR: 126.0, y: -16.0, cA: 0x1e3a8a, cB: 0x38bdf8, rim: 0xbae6fd, ring: false, ringTilt: [1.00,  0.00], moon: true,  seed: 6.1 },
+  { name: 'LiveBoard',    angle: 4.60, r: 4.6, orbitR: 148.0, y:  10.0, cA: 0x064e3b, cB: 0x10b981, rim: 0x6ee7b7, ring: true,  ringTilt: [1.22, -0.22], moon: true,  seed: 7.4 },
+  { name: 'Incidents',    angle: 5.52, r: 3.7, orbitR: 168.0, y: -14.0, cA: 0x78350f, cB: 0xfbbf24, rim: 0xfef3c7, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 8.8 },
+  { name: 'Handover',     angle: 6.44, r: 4.3, orbitR: 188.0, y:  18.0, cA: 0x4c1d95, cB: 0xa855f7, rim: 0xe9d5ff, ring: true,  ringTilt: [1.16,  0.34], moon: true,  seed: 10.2 },
+  { name: 'Wellness',     angle: 7.36, r: 3.9, orbitR: 158.0, y: -12.0, cA: 0x115e59, cB: 0x5eead4, rim: 0xccfbf1, ring: false, ringTilt: [1.00,  0.00], moon: false, seed: 11.5 },
+  { name: 'Comparison',   angle: 8.28, r: 4.4, orbitR: 118.0, y:  12.0, cA: 0x1e293b, cB: 0x94a3b8, rim: 0xe2e8f0, ring: true,  ringTilt: [1.26, -0.28], moon: true,  seed: 12.9 },
+  { name: 'Close',        angle: 9.20, r: 4.2, orbitR:  58.0, y:  -4.0, cA: 0x713f12, cB: 0x34d399, rim: 0xfef08a, ring: true,  ringTilt: [1.18,  0.16], moon: false, seed: 14.3 }
 ];
 
 /* Shared simplex-like 3D value noise for procedural GLSL shaders */
@@ -278,10 +279,10 @@ export async function initSolarScene(canvas, opts = {}) {
   renderer.setClearColor(0x041A14, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x041A14, 0.0044);
+  scene.fog = new THREE.FogExp2(0x041A14, 0.0022);
 
-  const baseFov = 50;
-  const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 480);
+  const baseFov = 48;
+  const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 950);
 
   /* ── 1. Central Glowing SYSTO Emerald-Gold Sun ──────────────────────── */
   const sunUniforms = { uTime: { value: 0 } };
@@ -406,23 +407,16 @@ export async function initSolarScene(canvas, opts = {}) {
 
   PLANET_SPECS.forEach((spec, idx) => {
     const p = planetNodes[idx].pos;
-    /* Alternate diving closer & sweeping wider, climbing & dipping for genuine 3D fly-through */
-    const closeBias = idx % 2 === 0 ? 10.2 : 12.6;
-    const camR = spec.orbitR + closeBias;
-    const tangentOffset = idx % 2 === 0 ? 0.24 : -0.18;
-    const ca = spec.angle + tangentOffset;
-    const cy = spec.y + (idx % 3 === 0 ? 2.4 : idx % 3 === 1 ? -1.4 : 3.2);
+    /* Position camera at a comfortable cinematic standoff right beside each planet */
+    const standoff = spec.r * 4.4;
+    const approachAngle = spec.angle + 0.22;
+    const camX = p.x + Math.cos(approachAngle) * standoff;
+    const camZ = p.z + Math.sin(approachAngle) * standoff;
+    const camY = p.y + (idx % 2 === 0 ? 2.2 : -1.4);
 
-    camControlPts.push(new THREE.Vector3(Math.cos(ca) * camR, cy, Math.sin(ca) * camR));
-
-    /* Look point frames both the active planet AND the central Sun/corridor ahead */
-    const nextSpec = PLANET_SPECS[(idx + 1) % PLANET_SPECS.length];
-    const blendTarget = new THREE.Vector3(
-      p.x * 0.56 + Math.cos(nextSpec.angle) * nextSpec.orbitR * 0.14,
-      p.y * 0.65,
-      p.z * 0.56 + Math.sin(nextSpec.angle) * nextSpec.orbitR * 0.14
-    );
-    lookControlPts.push(blendTarget);
+    camControlPts.push(new THREE.Vector3(camX, camY, camZ));
+    /* Look directly at this planet with a gentle offset so it frames cleanly beside the glass card */
+    lookControlPts.push(new THREE.Vector3(p.x, p.y, p.z));
   });
 
   const camSpline = new THREE.CatmullRomCurve3(camControlPts, false, 'catmullrom', 0.45);
@@ -472,11 +466,11 @@ export async function initSolarScene(canvas, opts = {}) {
   /* ── 5. 3-Layer Twinkling Starfield + Foreground 3D Dust Parallax ───── */
   const starLayers = [];
   const layerConfigs = [
-    { count: 1000, rMin: 95,  rMax: 220, size: 1.5, color: 0xe2fdf2, drift: 0.005 },
-    { count: 650,  rMin: 55,  rMax: 130, size: 2.2, color: 0xa7f3d0, drift: 0.009 },
-    { count: 380,  rMin: 30,  rMax: 85,  size: 2.8, color: 0xfef3c7, drift: 0.015 },
-    /* Foreground 3D parallax dust right along the camera corridor */
-    { count: 320,  rMin: 16,  rMax: 52,  size: 2.1, color: 0x6ee7b7, drift: 0.022 }
+    { count: 1100, rMin: 230, rMax: 480, size: 1.7, color: 0xe2fdf2, drift: 0.003 },
+    { count: 700,  rMin: 120, rMax: 290, size: 2.3, color: 0xa7f3d0, drift: 0.006 },
+    { count: 420,  rMin: 45,  rMax: 220, size: 2.8, color: 0xfef3c7, drift: 0.009 },
+    /* Foreground 3D parallax dust right along the grand spiral corridor */
+    { count: 380,  rMin: 28,  rMax: 210, size: 2.2, color: 0x6ee7b7, drift: 0.014 }
   ];
 
   layerConfigs.forEach((cfg) => {
@@ -691,9 +685,10 @@ export async function initSolarScene(canvas, opts = {}) {
 
     elapsed += dt;
     const prevProgress = currentProgress;
-    currentProgress += (targetProgress - currentProgress) * Math.min(1, dt * 6.2);
+    /* Silky cinema-damped glide so travel between planets feels smooth, deliberate, and unhurried */
+    currentProgress += (targetProgress - currentProgress) * Math.min(1, dt * 2.4);
     const rawVel = currentProgress - prevProgress;
-    smoothedVel += (rawVel - smoothedVel) * Math.min(1, dt * 10.0);
+    smoothedVel += (rawVel - smoothedVel) * Math.min(1, dt * 6.0);
 
     currentYaw += (targetYaw - currentYaw) * Math.min(1, dt * 6.5);
     currentPitch += (targetPitch - currentPitch) * Math.min(1, dt * 6.5);

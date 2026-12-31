@@ -93,11 +93,48 @@ function setActiveChapter(idx, isDocked) {
   }
 }
 
+let glideRaf = 0;
+function cancelGlide() {
+  if (glideRaf) {
+    cancelAnimationFrame(glideRaf);
+    glideRaf = 0;
+  }
+}
+
+/* Cancel scripted glide immediately if user manually scrolls or touches */
+window.addEventListener('wheel', cancelGlide, { passive: true });
+window.addEventListener('touchstart', cancelGlide, { passive: true });
+
 function jumpToChapter(idx) {
   const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
   const targetY = (clamped / (CHAPTERS.length - 1)) * getMaxScroll();
-  const behavior = motionStopped || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-  window.scrollTo({ top: targetY, behavior });
+  cancelGlide();
+
+  if (motionStopped || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: targetY, behavior: 'instant' });
+    return;
+  }
+
+  const startY = window.scrollY;
+  const dist = targetY - startY;
+  if (Math.abs(dist) < 2) return;
+
+  /* Silky ease-in-out cubic glide (~1.25s per planet hop) */
+  const hops = Math.max(1, Math.abs(clamped - activeIndex));
+  const duration = Math.min(2200, 950 + hops * 320);
+  const startTs = performance.now();
+
+  function step(now) {
+    const t = Math.min(1, (now - startTs) / duration);
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    window.scrollTo({ top: startY + dist * eased, behavior: 'instant' });
+    if (t < 1) {
+      glideRaf = requestAnimationFrame(step);
+    } else {
+      glideRaf = 0;
+    }
+  }
+  glideRaf = requestAnimationFrame(step);
 }
 
 /* ── Scroll listener (native scroll runway, planet-docked slides) ──────── */
@@ -112,8 +149,11 @@ function syncScroll() {
   const distFromPlanet = Math.abs(chapterFloat - nearest);
 
   /* Dock slide cleanly when arrived at a planet; clear screen into open space while cruising between planets */
-  const docked = motionStopped ? true : distFromPlanet <= 0.30;
+  const docked = motionStopped ? true : distFromPlanet <= 0.24;
   setActiveChapter(nearest, docked);
+  if (!docked && topbarName) {
+    topbarName.textContent = `Approaching ${CHAPTERS[nearest].name}`;
+  }
 
   /* Subtle 3D tilt parallax on floating device frames based on arrival offset */
   const activeSec = sections[nearest];
